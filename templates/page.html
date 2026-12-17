@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{t.title}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Baloo+Da+2:wght@600;700&family=Hind:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap-grid.min.css" rel="stylesheet">
+<link href="{{url_for('static',filename='style.css')}}" rel="stylesheet">
+</head>
+<body>
+{% set icons={'rice':'🍚','wheat':'🌾','maize':'🌽','potato':'🥔','tomato':'🍅','mustard':'🌼'} %}
+<header class="top">
+<div class="container d-flex align-items-center justify-content-between gap-3">
+<a class="brand" href="/" aria-label="{{t.home}}">🌱</a>
+<nav class="menu">{% for key,url in [('home','/'),('chat','/chat'),('crops','/crops'),('history','/history'),('about','/about')] %}<a href="{{url}}" class="{{'on' if request.path==url}}">{{t[key]}}</a>{% endfor %}</nav>
+<div class="langs">{% for code,label in [('en','EN'),('hi','हिं'),('bn','বাং')] %}<a class="{{'on' if code==lang}}" href="{{url_for('language',code=code,next=request.path)}}">{{label}}</a>{% endfor %}</div>
+</div>
+</header>
+<main class="container">
+{% if page=='home' %}
+<section class="hero">
+<div class="sun"></div><div class="land"></div>
+<div class="copy"><h1>{{t.title}}</h1><p>{{t.tagline}}</p><a class="button gold" href="/chat">{{t.start}}</a></div>
+</section>
+<h2>{{t.pick_crop}}</h2>
+<div class="row g-3">{% for code,name in crop_names.items() %}<div class="col-6 col-md-4 col-lg-2"><a class="crop {{code}}" href="/chat?crop={{code}}"><span>{{icons[code]}}</span>{{name}}</a></div>{% endfor %}</div>
+<ol class="steps row g-3">{% for text in [t.pick_crop,t.pick_topic,t.speak] %}<li class="col-md-4"><div><b>{{loop.index}}</b>{{text}}</div></li>{% endfor %}</ol>
+{% elif page=='chat' %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<section class="panel">
+<div class="panel-head"><h1>{{t.chat}}</h1><button id="restart" class="ghost">↻ {{t.restart}}</button></div>
+<div id="log" class="log" aria-live="polite"></div>
+<div class="dock">
+<div id="options" class="chips"></div>
+<div class="tools"><button id="repeat" class="ghost">🔊 {{t.repeat}}</button><button id="stop" class="ghost">⏹ {{t.stop}}</button><span class="rate"><button id="helpful" class="ghost">👍 {{t.helpful}}</button><button id="unhelpful" class="ghost">👎 {{t.unhelpful}}</button></span></div>
+<div class="composer"><button id="mic" class="mic" aria-label="{{t.speak}}" title="{{t.speak}}">🎤</button><input id="input" maxlength="300" placeholder="{{t.type}}" aria-label="{{t.type}}"><button id="send" class="button">{{t.send}}</button></div>
+</div>
+</section>
+</div></div>
+{% elif page in ['crops','history'] %}
+<h1 class="title">{{t[page]}}</h1>
+{% if page=='crops' %}<div class="chips filters">{% for code,name in crop_names.items() %}<button class="chip" data-filter="{{code}}">{{icons[code]}} {{name}}</button>{% endfor %}</div>{% endif %}
+<div class="row g-3">{% for row in rows %}<div class="col-md-6 col-lg-4 item" data-crop="{{row.crop}}"><article class="card {{row.crop}}"><span>{{icons[row.crop]}}</span><h2>{{crop_names[row.crop]}}</h2><h3>{{topic_names[row.topic]}}</h3><p>{{row[lang]}}</p>{% if page=='history' %}<time>{{row.created}} UTC</time>{% endif %}</article></div>{% else %}<div class="col-12 blank"><span>🌱</span><p>{{t.empty}}</p><a class="button" href="/chat">{{t.start}}</a></div>{% endfor %}</div>
+{% elif page=='about' %}
+<div class="blank"><span>🌾</span><h1>{{t.about}}</h1><p>{{t.info}}</p><a class="button" href="/chat">{{t.start}}</a></div>
+{% else %}
+<div class="blank"><span>🔍</span><h1>404</h1><p>{{t.missing}}</p><a class="button" href="/">{{t.home}}</a></div>
+{% endif %}
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>const CONFIG={{ {'voice':voice,'t':t,'crops':crop_names}|tojson }}</script>
+<script src="{{url_for('static',filename='app.js')}}"></script>
+</body>
+</html>
