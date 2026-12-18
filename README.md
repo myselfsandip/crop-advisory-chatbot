@@ -31,6 +31,7 @@ Choose a language, open Chatbot, pick a crop and then a problem, or type or spea
 | `py` not found | Reinstall Python with the PATH option |
 | `No module named flask` | Activate `.venv`, then install requirements |
 | Port 5000 in use | `flask --app app run --port 5001` |
+| Hindi or Bengali reply is not spoken | Use Microsoft Edge, which includes Hindi and Bengali voices. Or open Windows Settings > Time & language > Speech > Add voices, add Hindi and Bengali, then restart the browser |
 | No microphone or voice | Type instead; check browser, permission and installed voices |
 | History missing after restart | Set `$env:SECRET_KEY="any-long-random-text"` before `python app.py` |
 

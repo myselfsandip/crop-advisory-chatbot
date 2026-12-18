@@ -20,12 +20,43 @@ $(function(){
     return item
   }
 
-  function speak(text){
+  let warned=false
+
+  function voicesReady(){
+    return new Promise(resolve=>{
+      if(!synth||pickVoice())return resolve()
+      let timer
+      const done=()=>{
+        synth.removeEventListener("voiceschanged",changed)
+        clearTimeout(timer)
+        resolve()
+      }
+      const changed=()=>{if(pickVoice())done()}
+      synth.addEventListener("voiceschanged",changed)
+      timer=setTimeout(done,1500)
+    })
+  }
+
+  function pickVoice(){
+    const wanted=CONFIG.voice.toLowerCase()
+    const voices=synth.getVoices()
+    const normal=voice=>voice.lang.replace("_","-").toLowerCase()
+    return voices.find(voice=>normal(voice)===wanted)||voices.find(voice=>normal(voice).split("-")[0]===wanted.split("-")[0])
+  }
+
+  async function speak(text){
     if(!synth||!text)return
     synth.cancel()
+    await voicesReady()
+    const voice=pickVoice()
+    if(!voice&&!CONFIG.voice.startsWith("en")){
+      if(!warned)add(t.novoice_tts)
+      warned=true
+    }
     const utterance=new SpeechSynthesisUtterance(text)
-    utterance.lang=CONFIG.voice
-    synth.speak(utterance)
+    utterance.lang=voice?voice.lang:CONFIG.voice
+    if(voice)utterance.voice=voice
+    setTimeout(()=>synth.speak(utterance),60)
   }
 
   function options(list){
